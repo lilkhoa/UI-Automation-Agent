@@ -41,6 +41,14 @@ class ScreenObserver:
 		return self.capture_screen(region=region)
 
 	def capture_screen(self, region: Optional[Dict[str, int]] = None) -> np.ndarray:
+		"""
+		Capture a screenshot of the entire screen or a specified region.
+		
+		Args:
+			region: Optional dict with keys 'top', 'left', 'width', 'height' defining the capture area.
+		Returns:
+			Numpy array representing the captured image in RGB format.
+		"""
 		if region is None:
 			monitor = self._monitor
 		else:
