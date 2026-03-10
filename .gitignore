@@ -25,6 +25,7 @@ build/
 # Project-Specific Data
 data/logs/
 data/screenshots/
+data/models/
 *.log
 
 # IDE and Editor Files

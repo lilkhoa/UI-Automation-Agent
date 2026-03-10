@@ -1,0 +1,8 @@
+# OCR Configuration
+ocr:
+  langs:
+    - en
+    - vi
+  gpu: true
+  model_storage_directory: "data/models"
+  confidence_threshold: 0.5
