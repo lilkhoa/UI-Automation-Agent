@@ -9,6 +9,9 @@ action:
   typing_interval: 0.05
   default_move_duration: 0.5
 
+perception:
+  monitor_index: 1
+  image_format: "png"
 
 ocr:
   langs:

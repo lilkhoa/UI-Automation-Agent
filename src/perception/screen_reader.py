@@ -8,6 +8,7 @@ import cv2
 import mss
 import numpy as np
 from loguru import logger
+from utils.utils import ConfigLoader
 
 
 class ScreenObserver:
@@ -24,17 +25,25 @@ class ScreenObserver:
 					cls._instance = super().__new__(cls)
 		return cls._instance
 
-	def __init__(self) -> None:
+	def __init__(self, config_path: str = "configs/config.yaml") -> None:
 		if getattr(self, "_initialized", False):
 			return
 
+		self.config = ConfigLoader.load_config(config_path)
+		self.system_config = self.config.get("system", {})
+		self.perception_config = self.config.get("perception", {})
+		
+		self.screenshot_dir = self.system_config.get("screenshot_dir", "data/screenshots/")
+		self.monitor_index = self.perception_config.get("monitor_index", 1)
+		self.image_format = self.perception_config.get("image_format", "png")
+
 		self._sct = mss.mss()
-		self._monitor = self._sct.monitors[1]
+		self._monitor = self._sct.monitors[self.monitor_index]
 		self.screen_width = int(self._monitor["width"])
 		self.screen_height = int(self._monitor["height"])
 		self._initialized = True
 		logger.info(
-			f"ScreenObserver initialized. Resolution: {self.screen_width}x{self.screen_height}"
+			f"ScreenObserver initialized. Monitor {self.monitor_index}, Resolution: {self.screen_width}x{self.screen_height}"
 		)
 
 	def capture(self, region: Optional[Dict[str, int]] = None) -> np.ndarray:
@@ -60,12 +69,15 @@ class ScreenObserver:
 		return rgb
 
 	def save_image(self, image_array: np.ndarray, filename: str) -> Path:
-		output_dir = Path(__file__).resolve().parents[2] / "data" / "screenshots"
+		output_dir = Path(self.screenshot_dir)
+		if not output_dir.is_absolute():
+			output_dir = Path(__file__).resolve().parents[2] / output_dir
 		output_dir.mkdir(parents=True, exist_ok=True)
 
 		output_path = output_dir / filename
-		if output_path.suffix.lower() != ".png":
-			output_path = output_path.with_suffix(".png")
+		expected_suffix = f".{self.image_format}"
+		if output_path.suffix.lower() != expected_suffix:
+			output_path = output_path.with_suffix(expected_suffix)
 
 		# capture_screen function returns RGB, while cv2.imwrite expects BGR ordering.
 		bgr = cv2.cvtColor(image_array, cv2.COLOR_RGB2BGR)
