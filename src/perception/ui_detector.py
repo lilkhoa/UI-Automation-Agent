@@ -10,7 +10,7 @@ from utils.utils import ConfigLoader
 
 
 class TextDetector:
-    """Facade for text detection and OCR using EasyOCR with."""
+    """Facade for text detection and OCR using EasyOCR."""
 
     def __init__(self, config_path: str = "configs/config.yaml"):
         self.config = ConfigLoader().load_config(config_path)
@@ -74,6 +74,7 @@ class TextDetector:
 
     def _calculate_center(self, bbox: List[List[float]]) -> Tuple[int, int]:
         """Calculate center point from 4-point polygon coordinates."""
+        
         xs = [point[0] for point in bbox]
         ys = [point[1] for point in bbox]
         

@@ -13,6 +13,19 @@ perception:
   monitor_index: 1
   image_format: "png"
 
+annotation:
+  bbox_color: [0, 255, 0]
+  bbox_thickness: 1
+  label_bg_color: [0, 255, 0]
+  label_bg_alpha: 0.4
+  label_text_color: [0, 0, 0]
+  font_face: 0
+  base_font_scale: 0.3
+  base_thickness: 1
+  padding: 2
+  min_font_scale: 0.3
+  max_font_scale: 1
+
 ocr:
   langs:
     - en
