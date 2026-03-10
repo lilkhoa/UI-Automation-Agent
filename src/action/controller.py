@@ -1,16 +1,23 @@
 import os
 import pyautogui
-from pynput import keyboard
 from loguru import logger
-
+from pynput import keyboard
+from utils.utils import ConfigLoader
 
 class SystemController:
     """
     Facade for system-level UI automation actions.
     """
 
-    def __init__(self):
+    def __init__(self, config_path: str = "configs/config.yaml"):
         """Initialize controller with screen dimensions and emergency kill switch."""
+
+        self.config = ConfigLoader().load_config(config_path)
+        self.action_config = self.config.get("action", {})
+        
+        self.click_move_duration = self.action_config.get("click_move_duration", 0.2)
+        self.typing_interval = self.action_config.get("typing_interval", 0.05)
+        self.default_move_duration = self.action_config.get("default_move_duration", 0.5)
 
         pyautogui.FAILSAFE = False
         self.screen_width, self.screen_height = pyautogui.size()
@@ -21,11 +28,12 @@ class SystemController:
         
     def _start_kill_switch(self):
         """Start background listener for emergency ESC key to terminate program."""
-
+        
+        kill_key = self.action_config.get("kill_key", "esc")
         def on_press(key):
             try:
-                if key == keyboard.Key.esc:
-                    logger.critical("ESC pressed. Terminating immediately.")
+                if key == keyboard.Key[kill_key]:
+                    logger.critical(f"{kill_key.upper()} pressed. Terminating immediately.")
                     os._exit(0)
             except Exception as e:
                 logger.error(f"Error in kill switch: {e}")
@@ -33,7 +41,7 @@ class SystemController:
         listener = keyboard.Listener(on_press=on_press)
         listener.daemon = True
         listener.start()
-        logger.info("Emergency kill switch activated (Press ESC to terminate)")
+        logger.info(f"Emergency kill switch activated (Press {kill_key.upper()} to terminate)")
     
     def click_at(self, x: int, y: int):
         """
@@ -49,7 +57,7 @@ class SystemController:
             return
         
         try:
-            pyautogui.moveTo(x, y, duration=0.2)
+            pyautogui.moveTo(x, y, duration=self.click_move_duration)
             pyautogui.click()
             logger.info(f"Clicked at ({x}, {y})")
         except Exception as e:
@@ -64,7 +72,7 @@ class SystemController:
         """
 
         try:
-            pyautogui.typewrite(text, interval=0.05)
+            pyautogui.typewrite(text, interval=self.typing_interval)
             logger.info(f"Typed text: '{text}'")
         except Exception as e:
             logger.error(f"Failed to type text '{text}': {e}")
@@ -98,7 +106,7 @@ class SystemController:
         except Exception as e:
             logger.error(f"Failed to scroll {clicks} clicks: {e}")
     
-    def move_to(self, x: int, y: int, duration: float = 0.5):
+    def move_to(self, x: int, y: int, duration: float = None):
         """
         Move mouse to coordinates without clicking.
         
@@ -111,6 +119,9 @@ class SystemController:
         if not (0 <= x < self.screen_width and 0 <= y < self.screen_height):
             logger.error(f"Move coordinates ({x}, {y}) out of screen bounds ({self.screen_width}x{self.screen_height})")
             return
+        
+        if duration is None:
+            duration = self.default_move_duration
         
         try:
             pyautogui.moveTo(x, y, duration=duration)
@@ -132,7 +143,7 @@ class SystemController:
             return
         
         try:
-            pyautogui.moveTo(x, y, duration=0.2)
+            pyautogui.moveTo(x, y, duration=self.click_move_duration)
             pyautogui.doubleClick()
             logger.info(f"Double-clicked at ({x}, {y})")
         except Exception as e:
@@ -152,7 +163,7 @@ class SystemController:
             return
         
         try:
-            pyautogui.moveTo(x, y, duration=0.2)
+            pyautogui.moveTo(x, y, duration=self.click_move_duration)
             pyautogui.rightClick()
             logger.info(f"Right-clicked at ({x}, {y})")
         except Exception as e:

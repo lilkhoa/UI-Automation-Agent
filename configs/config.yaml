@@ -1,4 +1,15 @@
-# OCR Configuration
+
+system:
+  screenshot_dir: "data/screenshots/"
+  log_dir: "data/logs/"
+
+action:
+  kill_key: "esc"
+  click_move_duration: 0.2
+  typing_interval: 0.05
+  default_move_duration: 0.5
+
+
 ocr:
   langs:
     - en

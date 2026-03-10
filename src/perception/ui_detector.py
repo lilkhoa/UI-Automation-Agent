@@ -6,13 +6,14 @@ import easyocr
 import numpy as np
 import yaml
 from loguru import logger
+from utils.utils import ConfigLoader
 
 
 class TextDetector:
     """Facade for text detection and OCR using EasyOCR with."""
 
     def __init__(self, config_path: str = "configs/config.yaml"):
-        self.config = self._load_config(config_path)
+        self.config = ConfigLoader().load_config(config_path)
         self.ocr_config = self.config["ocr"]
         
         self._ensure_model_directory()
