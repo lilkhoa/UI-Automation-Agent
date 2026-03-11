@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Optional, Union, List
 
 import cv2
 import numpy as np
@@ -71,13 +71,17 @@ class VLMClient:
         self, 
         image: Union[np.ndarray, str, Path], 
         ocr_mapping: Dict[int, Dict[str, Any]], 
-        user_goal: str
+        user_goal: str,
+        history: List[str] = None
     ) -> AgentAction:
         """Generate next action using VLM based on image, OCR data, and user goal."""
 
+        if not history:
+            history = []
+
         image_part = self._prepare_image(image)
         ocr_context = self._format_ocr_mapping(ocr_mapping)
-        prompt = self._build_prompt(ocr_context, user_goal)
+        prompt = self._build_prompt(ocr_context, user_goal, history)
         
         logger.info(f"Requesting action from VLM for goal: {user_goal}")
         
@@ -125,11 +129,19 @@ class VLMClient:
         
         return " | ".join(elements)
 
-    def _build_prompt(self, ocr_context: str, user_goal: str) -> str:
+    def _build_prompt(self, ocr_context: str, user_goal: str, history: List[str]) -> str:
         """Build the final prompt combining system instructions, OCR context and user goal."""
+
+        history_text = "None"
+        if history:
+            history_text = "\n".join([f"- {step}" for step in history])
+
         prompt = f"""{self.system_prompt}
 
 User Request: {user_goal}
+
+Past Actions History (What you have done so far):
+{history_text}
 
 Detected UI Elements:
 {ocr_context}

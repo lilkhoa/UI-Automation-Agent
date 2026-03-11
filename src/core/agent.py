@@ -33,7 +33,8 @@ class UIAgent:
         """Execute the agent loop to achieve the user goal."""
 
         logger.info(f"Starting agent with goal: {user_goal}")
-        
+        action_history = []
+
         for step in range(1, self.max_steps + 1):
             logger.info(f"Step {step}/{self.max_steps}")
             
@@ -54,9 +55,11 @@ class UIAgent:
             ocr_text = self._format_id_mapping(id_mapping)
             logger.debug(f"OCR context: {ocr_text}")
             
-            action = self.vlm_client.get_next_action(som_image, id_mapping, user_goal)
+            action = self.vlm_client.get_next_action(som_image, id_mapping, user_goal, action_history)
             logger.info(f"VLM Decision: {action.action} | Thought: {action.thought}")
-            
+            current_action_str = f"Action: {action.action}, Target ID: {action.target_id}, Type Text: {action.text_to_type}"
+            action_history.append(current_action_str)
+
             if action.action == "done":
                 logger.success(f"Goal completed: {user_goal}")
                 break
