@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 from typing import Any, Dict, Optional, Union, List
 
@@ -21,7 +22,7 @@ class AgentAction(BaseModel):
         description="Logical reasoning about the next step to achieve the goal"
     )
     action: str = Field(
-        description="One of: click, type, scroll_up, scroll_down, double_click, right_click, done, fail"
+        description="One of: click, type, scroll_up, scroll_down, double_click, right_click, wait, done, fail"
     )
     target_id: Optional[int] = Field(
         default=None,
@@ -50,6 +51,11 @@ class VLMClient:
         
         self.model_name = self.llm_config.get("model_name", "models/gemini-2.5-flash")
         self.temperature = self.llm_config.get("temperature", 0.0)
+        
+        retry_config = self.config.get("retry", {})
+        self.max_attempts = retry_config.get("max_attempts", 3)
+        self.initial_backoff = retry_config.get("initial_backoff", 2.0)
+        self.max_backoff = retry_config.get("max_backoff", 16.0)
         
         self.system_prompt = self._load_system_prompt()
         
@@ -85,20 +91,38 @@ class VLMClient:
         
         logger.info(f"Requesting action from VLM for goal: {user_goal}")
         
-        response = self.client.models.generate_content(
-            model=self.model_name,
-            contents=[prompt, image_part],
-            config=types.GenerateContentConfig(
-                temperature=self.temperature,
-                response_mime_type="application/json",
-                response_schema=AgentAction
-            )
-        )
+        backoff = self.initial_backoff
+        last_error = None
         
-        result = AgentAction.model_validate_json(response.text)
-        logger.debug(f"VLM response: {result.model_dump()}")
+        for attempt in range(1, self.max_attempts + 1):
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model_name,
+                    contents=[prompt, image_part],
+                    config=types.GenerateContentConfig(
+                        temperature=self.temperature,
+                        response_mime_type="application/json",
+                        response_schema=AgentAction
+                    )
+                )
+                
+                result = AgentAction.model_validate_json(response.text)
+                logger.debug(f"VLM response: {result.model_dump()}")
+                
+                return result
+                
+            except Exception as e:
+                last_error = e
+                error_type = type(e).__name__
+                logger.warning(f"API call attempt {attempt}/{self.max_attempts} failed: {error_type} - {str(e)}")
+                
+                if attempt < self.max_attempts:
+                    logger.info(f"Retrying in {backoff} seconds...")
+                    time.sleep(backoff)
+                    backoff = min(backoff * 2, self.max_backoff)
         
-        return result
+        logger.error(f"All {self.max_attempts} API attempts failed")
+        raise last_error
 
     def _prepare_image(self, image: Union[np.ndarray, str, Path]) -> Image.Image:
         """Prepare image for Gemini API."""

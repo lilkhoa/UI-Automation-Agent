@@ -7,6 +7,16 @@ agent:
   max_steps: 15
   step_pause: 2.0
 
+memory:
+  max_history: 100
+  recent_limit: 5
+
+retry:
+  max_attempts: 3
+  initial_backoff: 2.0
+  max_backoff: 16.0
+  wait_duration: 3.0
+
 action:
   kill_key: "esc"
   click_move_duration: 0.2

@@ -4,6 +4,7 @@ from typing import Any, Dict
 from loguru import logger
 
 from action.controller import SystemController
+from core.memory import AgentMemory
 from perception.screen_reader import ScreenObserver
 from perception.som_annotator import UIAnnotator
 from perception.ui_detector import TextDetector
@@ -21,6 +22,10 @@ class UIAgent:
         self.max_steps = agent_config.get("max_steps", 15)
         self.step_pause = agent_config.get("step_pause", 2.0)
         
+        retry_config = self.config.get("retry", {})
+        self.wait_duration = retry_config.get("wait_duration", 3.0)
+        
+        self.memory = AgentMemory(config_path)
         self.screen_observer = ScreenObserver()
         self.text_detector = TextDetector(config_path)
         self.ui_annotator = UIAnnotator(config_path)
@@ -33,7 +38,6 @@ class UIAgent:
         """Execute the agent loop to achieve the user goal."""
 
         logger.info(f"Starting agent with goal: {user_goal}")
-        action_history = []
 
         for step in range(1, self.max_steps + 1):
             logger.info(f"Step {step}/{self.max_steps}")
@@ -55,48 +59,100 @@ class UIAgent:
             ocr_text = self._format_id_mapping(id_mapping)
             logger.debug(f"OCR context: {ocr_text}")
             
-            action = self.vlm_client.get_next_action(som_image, id_mapping, user_goal, action_history)
+            recent_history = self.memory.get_recent_history()
+            
+            action = self.vlm_client.get_next_action(som_image, id_mapping, user_goal, recent_history)
             logger.info(f"VLM Decision: {action.action} | Thought: {action.thought}")
-            current_action_str = f"Action: {action.action}, Target ID: {action.target_id}, Type Text: {action.text_to_type}"
-            action_history.append(current_action_str)
 
             if action.action == "done":
+                self.memory.log_action(step, "done", status="success")
                 logger.success(f"Goal completed: {user_goal}")
                 break
             
             elif action.action == "fail":
+                self.memory.log_action(step, "fail", status="failed")
                 logger.error(f"VLM cannot determine next step: {action.thought}")
                 break
             
             elif action.action == "click":
-                if not self._execute_click(action, id_mapping):
-                    logger.error("Click action failed, stopping")
+                if action.target_id is None:
+                    self.memory.log_error(step, "Click action missing target_id")
+                    logger.error("Click action missing target_id")
+                    continue
+                
+                if action.target_id not in id_mapping:
+                    error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
+                    self.memory.log_error(step, error_msg, target_id=action.target_id)
+                    logger.warning(error_msg)
+                    continue
+                
+                if self._execute_click(action, id_mapping):
+                    self.memory.log_action(step, "click", target_id=action.target_id, status="success")
+                else:
+                    self.memory.log_error(step, "Click execution failed", target_id=action.target_id)
                     break
             
             elif action.action == "type":
-                if not self._execute_type(action):
-                    logger.error("Type action failed, stopping")
+                if self._execute_type(action):
+                    self.memory.log_action(step, "type", text=action.text_to_type, status="success")
+                else:
+                    self.memory.log_error(step, "Type action missing text_to_type")
                     break
             
             elif action.action == "scroll_down":
                 self.system_controller.scroll(5)
+                self.memory.log_action(step, "scroll_down", status="success")
                 logger.info("Executed scroll down")
             
             elif action.action == "scroll_up":
                 self.system_controller.scroll(-5)
+                self.memory.log_action(step, "scroll_up", status="success")
                 logger.info("Executed scroll up")
             
+            elif action.action == "wait":
+                logger.info(f"Waiting for {self.wait_duration}s for interface to respond...")
+                self.memory.log_action(step, "wait", status="success")
+                time.sleep(self.wait_duration)
+                continue
+            
             elif action.action == "double_click":
-                if not self._execute_double_click(action, id_mapping):
-                    logger.error("Double-click action failed, stopping")
+                if action.target_id is None:
+                    self.memory.log_error(step, "Double-click action missing target_id")
+                    logger.error("Double-click action missing target_id")
+                    continue
+                
+                if action.target_id not in id_mapping:
+                    error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
+                    self.memory.log_error(step, error_msg, target_id=action.target_id)
+                    logger.warning(error_msg)
+                    continue
+                
+                if self._execute_double_click(action, id_mapping):
+                    self.memory.log_action(step, "double_click", target_id=action.target_id, status="success")
+                else:
+                    self.memory.log_error(step, "Double-click execution failed", target_id=action.target_id)
                     break
             
             elif action.action == "right_click":
-                if not self._execute_right_click(action, id_mapping):
-                    logger.error("Right-click action failed, stopping")
+                if action.target_id is None:
+                    self.memory.log_error(step, "Right-click action missing target_id")
+                    logger.error("Right-click action missing target_id")
+                    continue
+                
+                if action.target_id not in id_mapping:
+                    error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
+                    self.memory.log_error(step, error_msg, target_id=action.target_id)
+                    logger.warning(error_msg)
+                    continue
+                
+                if self._execute_right_click(action, id_mapping):
+                    self.memory.log_action(step, "right_click", target_id=action.target_id, status="success")
+                else:
+                    self.memory.log_error(step, "Right-click execution failed", target_id=action.target_id)
                     break
             
             else:
+                self.memory.log_error(step, f"Unknown action: {action.action}")
                 logger.warning(f"Unknown action: {action.action}")
             
             logger.debug(f"Pausing for {self.step_pause}s")
