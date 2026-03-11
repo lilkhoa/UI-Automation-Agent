@@ -33,3 +33,8 @@ ocr:
   gpu: true
   model_storage_directory: "data/models"
   confidence_threshold: 0.5
+
+llm:
+  model_name: "models/gemini-2.5-flash"
+  temperature: 0.0
+  system_prompt_path: "configs/prompts.txt"

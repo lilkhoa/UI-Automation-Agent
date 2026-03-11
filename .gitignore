@@ -111,3 +111,4 @@ tmp/
 
 # GitHub Files (if needed)
 .github/
+uv.lock
