@@ -57,6 +57,7 @@ class VLMClient:
 
     def _load_system_prompt(self) -> str:
         """Load system prompt from configuration file."""
+        
         prompt_path = self.llm_config.get("system_prompt_path", "configs/prompts.txt")
         prompt_file = Path(prompt_path)
         
@@ -113,7 +114,7 @@ class VLMClient:
 
     def _format_ocr_mapping(self, ocr_mapping: Dict[int, Dict[str, Any]]) -> str:
         """Format OCR mapping dictionary into readable text."""
-        
+
         if not ocr_mapping:
             return "No UI elements detected."
         

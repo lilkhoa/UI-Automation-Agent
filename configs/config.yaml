@@ -3,6 +3,10 @@ system:
   screenshot_dir: "data/screenshots/"
   log_dir: "data/logs/"
 
+agent:
+  max_steps: 15
+  step_pause: 2.0
+
 action:
   kill_key: "esc"
   click_move_duration: 0.2
