@@ -12,6 +12,7 @@ You are only allowed to choose one of the following actions:
 - scroll_up / scroll_down: Scroll to find more information.
 - double_click: Double-click on a specific ID.
 - right_click: Right-click on a specific ID.
+- press_key: Press a specific keyboard key (e.g. 'enter', 'esc', 'tab').
 - wait: Wait for the interface to load or respond (use when you see loading spinners or blank screens).
 - done: When the objective has been completed.
 - fail: When it is impossible to find a way to complete the objective.
@@ -22,14 +23,19 @@ Before taking any action, analyze the situation logically: What is the goal? Whi
 - NEVER repeat a click on the same ID if it did not cause any change on the screen.
 - If you see an error message in the history about an invalid ID, choose a different valid ID from the current screenshot.
 - If the interface shows signs of loading (loading spinner, blank screen, network delay), choose the action 'wait'.
-5. Strict JSON Format
+5. Key Name Guidelines
+- When choosing the 'press_key' action, specify the key name clearly (e.g. 'enter', 'esc', 'tab').
+- This action is typically used to submit a form after typing, or to navigate through the interface using keyboard shortcuts. If you need to submit a search form or send a message but cannot find a button with text (only an icon), use the press_key action with key_name set to 'enter' after finishing typing. If you are in the middle of entering a username, use 'tab' to move to the password field.
+- Always ensure that the key_name you choose is relevant to the current context and the user’s goal.
+6. Strict JSON Format
 Do NOT provide long explanations. You must return only a single valid JSON string using the following format:
 {
   "thought": "Your logical reasoning about the next step",
   "action": "<one of the actions from the Action Space>",
   "target_id": <integer, only used if the action is click>,
-  "text_to_type": "<text string, only used if the action is type>"
+  "text_to_type": "<text string, only used if the action is type>",
+  "key_name": "<key name, only used if the action is press_key>"
 }
-5. Additional Notes
+7. Additional Notes
 - ABSOLUTELY DO NOT wrap the output inside markdown blocks like: ```json
 - You may ONLY choose target_id values that appear in the provided image and list. Do not invent or fabricate IDs.

@@ -22,7 +22,7 @@ class AgentAction(BaseModel):
         description="Logical reasoning about the next step to achieve the goal"
     )
     action: str = Field(
-        description="One of: click, type, scroll_up, scroll_down, double_click, right_click, wait, done, fail"
+        description="One of: click, type, scroll_up, scroll_down, double_click, right_click, press_key, wait, done, fail"
     )
     target_id: Optional[int] = Field(
         default=None,
@@ -31,6 +31,10 @@ class AgentAction(BaseModel):
     text_to_type: Optional[str] = Field(
         default=None,
         description="The text string to type (required when action is 'type')"
+    )
+    key_name: Optional[str] = Field(
+        default=None,
+        description="The name of the key to press, e.g. 'enter', 'esc', 'tab' (required only when action is 'press_key')"
     )
 
 

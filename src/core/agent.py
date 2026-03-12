@@ -98,6 +98,16 @@ class UIAgent:
                 else:
                     self.memory.log_error(step, "Type action missing text_to_type")
                     break
+
+            elif action.action == "press_key":
+                if not action.key_name:
+                    self.memory.log_error(step, "Press key action missing key_name")
+                    logger.error("Press key action missing key_name")
+                    continue
+                
+                self.system_controller.press_key(action.key_name)
+                self.memory.log_action(step, "press_key", key=action.key_name, status="success")
+                logger.info(f"Pressed key: {action.key_name}")
             
             elif action.action == "scroll_down":
                 self.system_controller.scroll(5)
