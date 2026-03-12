@@ -111,5 +111,7 @@ tmp/
 
 # GitHub Files (if needed)
 .github/
+
+# Other
 uv.lock
 AGENT_USAGE.md

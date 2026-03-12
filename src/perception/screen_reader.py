@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -8,6 +9,7 @@ import cv2
 import mss
 import numpy as np
 from loguru import logger
+from skimage.metrics import structural_similarity as ssim
 from utils.utils import ConfigLoader
 
 
@@ -36,6 +38,11 @@ class ScreenObserver:
 		self.screenshot_dir = self.system_config.get("screenshot_dir", "data/screenshots/")
 		self.monitor_index = self.perception_config.get("monitor_index", 1)
 		self.image_format = self.perception_config.get("image_format", "png")
+		
+		stability_config = self.config.get("stability", {})
+		self.stability_timeout = stability_config.get("timeout", 10.0)
+		self.stability_interval = stability_config.get("interval", 0.5)
+		self.stability_threshold = stability_config.get("threshold", 0.98)
 
 		self._sct = mss.mss()
 		self._monitor = self._sct.monitors[self.monitor_index]
@@ -87,6 +94,46 @@ class ScreenObserver:
 
 		logger.debug(f"Saved screenshot to {output_path}")
 		return output_path
+
+	def wait_for_stability(
+		self,
+		timeout: Optional[float] = None,
+		interval: Optional[float] = None,
+		threshold: Optional[float] = None
+	) -> bool:
+		"""Wait for screen stability using SSIM comparison."""
+		
+		if timeout is None:
+			timeout = self.stability_timeout
+		if interval is None:
+			interval = self.stability_interval
+		if threshold is None:
+			threshold = self.stability_threshold
+		
+		baseline = self.capture_screen()
+		baseline_gray = cv2.cvtColor(baseline, cv2.COLOR_RGB2GRAY)
+		
+		start_time = time.time()
+		
+		while True:
+			elapsed = time.time() - start_time
+			
+			if elapsed >= timeout:
+				logger.warning(f"Screen stability timeout after {elapsed:.2f}s")
+				return False
+			
+			time.sleep(interval)
+			
+			current = self.capture_screen()
+			current_gray = cv2.cvtColor(current, cv2.COLOR_RGB2GRAY)
+			
+			similarity = ssim(baseline_gray, current_gray)
+			
+			if similarity >= threshold:
+				logger.debug(f"Screen stable (SSIM={similarity:.4f}) after {elapsed:.2f}s")
+				return True
+			
+			baseline_gray = current_gray
 
 	def close(self) -> None:
 		if hasattr(self, "_sct") and self._sct is not None:

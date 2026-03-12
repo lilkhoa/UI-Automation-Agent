@@ -93,7 +93,7 @@ class UIAgent:
                     break
             
             elif action.action == "type":
-                if self._execute_type(action):
+                if self._execute_type(action, id_mapping):
                     self.memory.log_action(step, "type", text=action.text_to_type, status="success")
                 else:
                     self.memory.log_error(step, "Type action missing text_to_type")
@@ -155,8 +155,8 @@ class UIAgent:
                 self.memory.log_error(step, f"Unknown action: {action.action}")
                 logger.warning(f"Unknown action: {action.action}")
             
-            logger.debug(f"Pausing for {self.step_pause}s")
-            time.sleep(self.step_pause)
+            logger.debug("Waiting for screen stability...")
+            self.screen_observer.wait_for_stability()
         else:
             logger.warning(f"Reached max steps ({self.max_steps}) without completion")
 
@@ -191,13 +191,24 @@ class UIAgent:
         logger.info(f"Clicked at ({cx}, {cy}) - ID {action.target_id}: {id_mapping[action.target_id]['text']}")
         return True
 
-    def _execute_type(self, action) -> bool:
-        """Execute type action with safety checks."""
+    def _execute_type(self, action, id_mapping: Dict[int, Dict[str, Any]]) -> bool:
+        """Execute smart-type action with safety checks."""
 
         if not action.text_to_type:
             logger.error("Type action missing text_to_type")
             return False
         
+        if action.target_id is not None:
+            if action.target_id in id_mapping:
+                center = id_mapping[action.target_id]["center"]
+                cx, cy = center
+                self.system_controller.click_at(cx, cy)
+                logger.info(f"Focused on ID {action.target_id} before typing")
+                time.sleep(0.5)
+            else:
+                logger.error(f"Invalid target_id for typing: {action.target_id} not in {list(id_mapping.keys())}")
+                return False
+
         self.system_controller.type_text(action.text_to_type)
         logger.info(f"Typed: {action.text_to_type}")
         return True

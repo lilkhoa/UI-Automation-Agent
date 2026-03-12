@@ -18,6 +18,7 @@ dependencies = [
     "opencv-python==4.9.0.80",
     "numpy==1.26.4",
     "easyocr==1.7.1",
+    "scikit-image==0.26.0",
     
     # Reasoning
     "google-genai==1.66.0",

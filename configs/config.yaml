@@ -27,6 +27,11 @@ perception:
   monitor_index: 1
   image_format: "png"
 
+stability:
+  timeout: 10.0
+  interval: 0.5
+  threshold: 0.98
+
 annotation:
   bbox_color: [0, 255, 0]
   bbox_thickness: 1
@@ -49,6 +54,6 @@ ocr:
   confidence_threshold: 0.5
 
 llm:
-  model_name: "models/gemini-2.5-flash"
+  model_name: "models/gemini-2.5-flash-lite"
   temperature: 0.0
   system_prompt_path: "configs/prompts.txt"

@@ -15,7 +15,7 @@ def main():
     logger.info("Initializing UI Automation Agent")
     agent = UIAgent()
     
-    user_goal = "Follow the instructions on the screen to complete the login process."
+    user_goal = "Go to Youtube and search for 'Perfect' song by Ed Sheeran, then play the first video result."
     
     agent.run(user_goal)
     
