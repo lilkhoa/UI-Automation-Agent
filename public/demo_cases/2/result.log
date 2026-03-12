@@ -1,0 +1,130 @@
+2026-03-12 20:49:11 | INFO     | __main__:main:32 - Initializing UI Automation Agent
+2026-03-12 20:49:11 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 20:49:11 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 20:49:11 | INFO     | core.memory:__init__:18 - AgentMemory initialized (max_history=100, recent_limit=5)
+2026-03-12 20:49:11 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 20:49:11 | INFO     | perception.screen_reader:__init__:52 - ScreenObserver initialized. Monitor 1, Resolution: 1920x1080
+2026-03-12 20:49:11 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 20:49:11 | INFO     | perception.ui_detector:_initialize_reader:44 - Initializing EasyOCR Reader (langs=['en', 'vi'], gpu=True)
+2026-03-12 20:49:12 | INFO     | perception.ui_detector:_initialize_reader:50 - EasyOCR Reader initialized successfully
+2026-03-12 20:49:12 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 20:49:12 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 20:49:12 | DEBUG    | reasoning.vlm_client:_load_system_prompt:81 - Loaded system prompt from configs/prompts.txt
+2026-03-12 20:49:12 | INFO     | reasoning.vlm_client:__init__:70 - VLMClient initialized with model: models/gemini-3.1-flash-lite-preview
+2026-03-12 20:49:12 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 20:49:12 | INFO     | action.controller:__init__:24 - SystemController initialized. Screen resolution: 1920x1080
+2026-03-12 20:49:12 | INFO     | action.controller:_start_kill_switch:44 - Emergency kill switch activated (Press ESC to terminate)
+2026-03-12 20:49:12 | INFO     | core.agent:__init__:56 - UIAgent initialized (max_steps=15, step_pause=2.0s, hitl_enabled=True)
+2026-03-12 20:49:12 | INFO     | core.agent:run:90 - Starting agent with goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:49:12 | INFO     | core.agent:run:96 - Video writer initialized: data/videos/agent_run_2026-03-12_20-49.mp4 at 10 FPS
+2026-03-12 20:49:12 | INFO     | core.agent:_recording_worker:63 - Recording thread started at 10 FPS
+2026-03-12 20:49:12 | INFO     | core.agent:run:100 - Background recording thread started
+2026-03-12 20:49:12 | INFO     | core.agent:run:103 - Step 1/15
+2026-03-12 20:49:12 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 20:49:13 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 28 text regions (filtered from 29 raw detections)
+2026-03-12 20:49:13 | DEBUG    | core.agent:run:109 - Detected 28 text elements
+2026-03-12 20:49:13 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 28 UI elements
+2026-03-12 20:49:13 | DEBUG    | core.agent:run:117 - Annotated image with 28 elements
+2026-03-12 20:49:13 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 20.49" | ID 2: "Type to search" | ID 3: "Clocks" | ID 4: "Additional Driv.." | ID 5: "Firewall Config." | ID 6: "Firmware Upda." | ID 7: "Calculator" | ID 8: "Image Viewer" | ID 9: "Language Supp._" | ID 10: "Libreoffice" | ID 11: "Settings" | ID 12: "Libreoffice Base" | ID 13: "System Monitor" | ID 14: "Libreoffice Calc" | ID 15: "Libreoffice Draw" | ID 16: "Terminal" | ID 17: "LibreOffice Imp" | ID 18: "Utilities" | ID 19: "Libreoffice Math" | ID 20: "LibreOffice Wri ." | ID 21: "4" | ID 22: "NVIDIA X Server..." | ID 23: "OpenJDK Java" | ID 24: "Peek" | ID 25: "Power Statistics" | ID 26: "Software & UP..." | ID 27: "Software" | ID 28: "Upda.-"
+2026-03-12 20:49:13 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:49:17 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': "The user wants to open the terminal. I can see the 'Terminal' icon with ID 16 in the application list. I will click on it to open it.", 'action': 'click', 'target_id': 16, 'text_to_type': None, 'key_name': None, 'requires_human_approval': False}
+2026-03-12 20:49:17 | INFO     | core.agent:run:125 - VLM Decision: click | Thought: The user wants to open the terminal. I can see the 'Terminal' icon with ID 16 in the application list. I will click on it to open it.
+2026-03-12 20:49:18 | INFO     | action.controller:click_at:62 - Clicked at (720, 807)
+2026-03-12 20:49:18 | INFO     | core.agent:_execute_click:313 - Clicked at (720, 807) - ID 16: Terminal
+2026-03-12 20:49:18 | DEBUG    | core.memory:log_action:37 - Logged action: click (step 1)
+2026-03-12 20:49:18 | DEBUG    | core.agent:run:232 - Waiting for screen stability...
+2026-03-12 20:49:19 | DEBUG    | perception.screen_reader:wait_for_stability:133 - Screen stable (SSIM=0.9828) after 0.72s
+2026-03-12 20:49:19 | INFO     | core.agent:run:103 - Step 2/15
+2026-03-12 20:49:19 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 20:49:20 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 4 text regions (filtered from 4 raw detections)
+2026-03-12 20:49:20 | DEBUG    | core.agent:run:109 - Detected 4 text elements
+2026-03-12 20:49:20 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 4 UI elements
+2026-03-12 20:49:20 | DEBUG    | core.agent:run:117 - Annotated image with 4 elements
+2026-03-12 20:49:20 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 20.49" | ID 2: "lilkhoa@lilkhoa-Victus-by-HP-Laptop-16-e1xxx:" | ID 3: "lilkhoa@lilkhoa-Victus-by-HP-Laptop-16-elxxx:" | ID 4: "Home"
+2026-03-12 20:49:20 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:49:29 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': "The terminal is already open. I need to type 'top' to check system processes. I will click on the terminal window to ensure it has focus, then type the command.", 'action': 'type', 'target_id': 3, 'text_to_type': 'top', 'key_name': None, 'requires_human_approval': False}
+2026-03-12 20:49:29 | INFO     | core.agent:run:125 - VLM Decision: type | Thought: The terminal is already open. I need to type 'top' to check system processes. I will click on the terminal window to ensure it has focus, then type the command.
+2026-03-12 20:49:30 | INFO     | action.controller:click_at:62 - Clicked at (398, 247)
+2026-03-12 20:49:30 | INFO     | core.agent:_execute_type:328 - Focused on ID 3 before typing
+2026-03-12 20:49:30 | INFO     | action.controller:type_text:76 - Typed text: 'top'
+2026-03-12 20:49:30 | INFO     | core.agent:_execute_type:335 - Typed: top
+2026-03-12 20:49:30 | DEBUG    | core.memory:log_action:37 - Logged action: type (step 2)
+2026-03-12 20:49:30 | DEBUG    | core.agent:run:232 - Waiting for screen stability...
+2026-03-12 20:49:31 | DEBUG    | perception.screen_reader:wait_for_stability:133 - Screen stable (SSIM=0.9998) after 0.00s
+2026-03-12 20:49:31 | INFO     | core.agent:run:103 - Step 3/15
+2026-03-12 20:49:31 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 20:49:32 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 5 text regions (filtered from 5 raw detections)
+2026-03-12 20:49:32 | DEBUG    | core.agent:run:109 - Detected 5 text elements
+2026-03-12 20:49:32 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 5 UI elements
+2026-03-12 20:49:32 | DEBUG    | core.agent:run:117 - Annotated image with 5 elements
+2026-03-12 20:49:32 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 20.49" | ID 2: "lilkhoa@lilkhoa-Victus-by-HP-Laptop-16-e1xxx:" | ID 3: "lilkhoa@lilkhoa-Victus-by-HP-Laptop-16-elxxx:" | ID 4: "Home" | ID 5: "top"
+2026-03-12 20:49:32 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:49:35 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': "I have typed 'top' into the terminal. Now I need to press 'enter' to execute the command.", 'action': 'press_key', 'target_id': None, 'text_to_type': None, 'key_name': 'enter', 'requires_human_approval': False}
+2026-03-12 20:49:35 | INFO     | core.agent:run:125 - VLM Decision: press_key | Thought: I have typed 'top' into the terminal. Now I need to press 'enter' to execute the command.
+2026-03-12 20:49:35 | INFO     | action.controller:press_key:90 - Pressed key: enter
+2026-03-12 20:49:35 | DEBUG    | core.memory:log_action:37 - Logged action: press_key (step 3)
+2026-03-12 20:49:35 | INFO     | core.agent:run:174 - Pressed key: enter
+2026-03-12 20:49:35 | DEBUG    | core.agent:run:232 - Waiting for screen stability...
+2026-03-12 20:49:37 | DEBUG    | perception.screen_reader:wait_for_stability:133 - Screen stable (SSIM=1.0000) after 0.74s
+2026-03-12 20:49:37 | INFO     | core.agent:run:103 - Step 4/15
+2026-03-12 20:49:37 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 20:49:38 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 123 text regions (filtered from 126 raw detections)
+2026-03-12 20:49:38 | DEBUG    | core.agent:run:109 - Detected 123 text elements
+2026-03-12 20:49:38 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 123 UI elements
+2026-03-12 20:49:38 | DEBUG    | core.agent:run:117 - Annotated image with 123 elements
+2026-03-12 20:49:38 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 20.49" | ID 2: "lilkhoa@lilkhoa-Victus-by-HP-Laptop-16-e1xxx:" | ID 3: "top" | ID 4: "20:49:35 up" | ID 5: "1:46 ," | ID 6: "user" | ID 7: "load average:" | ID 8: "1.91," | ID 9: "1.26 ," | ID 10: "1.09" | ID 11: "Tasks:" | ID 12: "421 total," | ID 13: "1 running," | ID 14: "420 sleeping," | ID 15: "stopped" | ID 16: "0 zonbie" | ID 17: "%Cpu(s):" | ID 18: "3.6" | ID 19: "3.6 Sy," | ID 20: "0.0" | ID 21: "ni, 92.0 id_" | ID 22: "0.0 wa ," | ID 23: "0.0 hi ," | ID 24: "0.7 si," | ID 25: "0.0 st" | ID 26: "MiB Men" | ID 27: "15164.5 total," | ID 28: "1467.2 free" | ID 29: "8121.8 used ," | ID 30: "4568.5 buff /cache" | ID 31: "MiB Swap:" | ID 32: "4096.0 total" | ID 33: "4096.0 free," | ID 34: "0.0 used" | ID 35: "7042.7 avail Men" | ID 36: "PID USER" | ID 37: "PR" | ID 38: "NI" | ID 39: "VIRT" | ID 40: "RES" | ID 41: "SHR $" | ID 42: "%CPU" | ID 43: "%MEM" | ID 44: "TIME+ COMMAND" | ID 45: "25932 lilkhoa" | ID 46: "20" | ID 47: "15.1g" | ID 48: "54.5" | ID 49: "0:16.40 python" | ID 50: "3531 lilkhoa" | ID 51: "20" | ID 52: "25.4g 202092 120076" | ID 53: "18.2" | ID 54: "5:08.34 Xorg" | ID 55: "3024" | ID 56: "root" | ID 57: "20" | ID 58: "1336724" | ID 59: "93196" | ID 60: "23772" | ID 61: "2:48.70 cadvisor" | ID 62: "6632 lilkhoa" | ID 63: "20" | ID 64: "1413.29 509428 111572" | ID 65: "10:01.38 code" | ID 66: "26174 lilkhoa" | ID 67: "20" | ID 68: "15900" | ID 69: "6512" | ID 70: "4236" | ID 71: "0:00.02" | ID 72: "root" | ID 73: "20" | ID 74: "23968" | ID 75: "15000" | ID 76: "9392" | ID 77: "0:01.89 systend" | ID 78: "root" | ID 79: "20" | ID 80: "00" | ID 81: "00 kthreadd" | ID 82: "root" | ID 83: "20" | ID 84: "00" | ID 85: "00" | ID 86: "pool_wo+" | ID 87: "root" | ID 88: "00" | ID 89: "00 kworker+" | ID 90: "root" | ID 91: "20" | ID 92: "00" | ID 93: "00 kworker+" | ID 94: "root" | ID 95: "00" | ID 96: "00 kworker+" | ID 97: "root" | ID 98: "00" | ID 99: "00" | ID 100: "kworker+" | ID 101: "root" | ID 102: "00" | ID 103: "00" | ID 104: "kworker+" | ID 105: "root" | ID 106: "20" | ID 107: "00" | ID 108: "62 kworker+" | ID 109: "11" | ID 110: "root" | ID 111: "00" | ID 112: "00 kworker+" | ID 113: "13" | ID 114: "root" | ID 115: "20" | ID 116: "00" | ID 117: "kworker+" | ID 118: "14 root" | ID 119: "20" | ID 120: "0:00.35 ksoftir+" | ID 121: "Home" | ID 122: "Us ," | ID 123: "top"
+2026-03-12 20:49:38 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:49:42 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': "The user wants to exit the terminal after running the 'top' command. To exit 'top', I need to press the 'q' key.", 'action': 'press_key', 'target_id': None, 'text_to_type': None, 'key_name': 'q', 'requires_human_approval': False}
+2026-03-12 20:49:42 | INFO     | core.agent:run:125 - VLM Decision: press_key | Thought: The user wants to exit the terminal after running the 'top' command. To exit 'top', I need to press the 'q' key.
+2026-03-12 20:49:42 | INFO     | action.controller:press_key:90 - Pressed key: q
+2026-03-12 20:49:42 | DEBUG    | core.memory:log_action:37 - Logged action: press_key (step 4)
+2026-03-12 20:49:42 | INFO     | core.agent:run:174 - Pressed key: q
+2026-03-12 20:49:42 | DEBUG    | core.agent:run:232 - Waiting for screen stability...
+2026-03-12 20:49:42 | DEBUG    | perception.screen_reader:wait_for_stability:133 - Screen stable (SSIM=1.0000) after 0.00s
+2026-03-12 20:49:42 | INFO     | core.agent:run:103 - Step 5/15
+2026-03-12 20:49:42 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 20:49:44 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 136 text regions (filtered from 138 raw detections)
+2026-03-12 20:49:44 | DEBUG    | core.agent:run:109 - Detected 136 text elements
+2026-03-12 20:49:44 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 136 UI elements
+2026-03-12 20:49:44 | DEBUG    | core.agent:run:117 - Annotated image with 136 elements
+2026-03-12 20:49:44 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 20.49" | ID 2: "lilkhoa@lilkhoa-Victus-by-HP-Laptop-16-e1xxx:" | ID 3: "Tasks:" | ID 4: "418 total," | ID 5: "1 running," | ID 6: "417 sleeping," | ID 7: "0 stopped ," | ID 8: "0 zonbie" | ID 9: "%Cpu(s):" | ID 10: "2.2" | ID 11: "2.1" | ID 12: "sy ," | ID 13: "0.0 ni," | ID 14: "95.7 id" | ID 15: "0.0 wa ," | ID 16: "0.0 hi," | ID 17: "0.1" | ID 18: "si," | ID 19: "0.0 st" | ID 20: "MiB" | ID 21: "Men" | ID 22: "15164.5 total," | ID 23: "1447.6 free" | ID 24: "8140.2" | ID 25: "used ," | ID 26: "4569.8 buff /cache" | ID 27: "MiB Swap:" | ID 28: "4096.0 total," | ID 29: "4096.0 free_" | ID 30: "0.0 used" | ID 31: "7024.3 avail Men" | ID 32: "PID USER" | ID 33: "PR" | ID 34: "NI" | ID 35: "VIRT" | ID 36: "RES" | ID 37: "SHR" | ID 38: "%CPU" | ID 39: "%MEM" | ID 40: "TIME+ COMMAND" | ID 41: "25932 lilkhoa" | ID 42: "20" | ID 43: "15.1g" | ID 44: "31.6" | ID 45: "9.0" | ID 46: "0:20.48 python" | ID 47: "3531 lilkhoa" | ID 48: "20" | ID 49: "25.4g 202092 120076" | ID 50: "3 .3" | ID 51: "1.3" | ID 52: "5:08.86 Xorg" | ID 53: "3024" | ID 54: "root" | ID 55: "20" | ID 56: "1336724" | ID 57: "93196" | ID 58: "23772" | ID 59: "2 . 7" | ID 60: "2:48.90 cadvisor" | ID 61: "4579 lilkhoa" | ID 62: "20" | ID 63: "12.5g" | ID 64: "1.2g 360928" | ID 65: "17:11.73 firefox" | ID 66: "2492" | ID 67: "root" | ID 68: "20" | ID 69: "3023820 111856" | ID 70: "64808" | ID 71: "0:26.57 dockerd" | ID 72: "3007" | ID 73: "472" | ID 74: "20" | ID 75: "1762924 234276 157028" | ID 76: "0:25.89 grafana" | ID 77: "6817 lilkhoa" | ID 78: "20" | ID 79: "1393.7g 116692" | ID 80: "76564" | ID 81: "0:24.96 code" | ID 82: "673" | ID 83: "root" | ID 84: "20" | ID 85: "0:13.09 napi /ph+" | ID 86: "675" | ID 87: "root" | ID 88: "20" | ID 89: "0:05.97 napi /ph+" | ID 90: "3907" | ID 91: "lilkhoa" | ID 92: "20" | ID 93: "5203476 446176 175884" | ID 94: "5:05.03" | ID 95: "gnone-5+" | ID 96: "5918 lilkhoa" | ID 97: "20" | ID 98: "2628056 117100" | ID 99: "78252" | ID 100: "0:10.26 Isolate+" | ID 101: "5975 lilkhoa" | ID 102: "20" | ID 103: "3510156 816724 130888" | ID 104: "0: 59.54 Isolate+" | ID 105: "10755 lilkhoa" | ID 106: "20" | ID 107: "2931824 375056 125996" | ID 108: "0:29.49 Isolate+" | ID 109: "15" | ID 110: "root" | ID 111: "20" | ID 112: "0:11.02" | ID 113: "rcu_pre+" | ID 114: "875 systend+" | ID 115: "20" | ID 116: "17572" | ID 117: "7656" | ID 118: "6748" | ID 119: "0:02.11 systend+" | ID 120: "877 systend+" | ID 121: "20" | ID 122: "21952" | ID 123: "13452" | ID 124: "10704" | ID 125: "0 . 3" | ID 126: "0:01.54 systend+" | ID 127: "5578 lilkhoa" | ID 128: "20" | ID 129: "3202336 591964 127948" | ID 130: "0 .3" | ID 131: "3 .8" | ID 132: "4:55.82 Isolate+" | ID 133: "lilkhoa@lilkhoa-Victus-" | ID 134: "HP-Laptop-16-elxxx:" | ID 135: "Home" | ID 136: "by -"
+2026-03-12 20:49:44 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:49:48 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': "The user wants to exit the terminal after checking the system processes with 'top'. I have already pressed 'q' to exit the 'top' command view. Now I need to type 'exit' and press 'enter' to close the terminal.", 'action': 'type', 'target_id': None, 'text_to_type': 'exit', 'key_name': None, 'requires_human_approval': False}
+2026-03-12 20:49:48 | INFO     | core.agent:run:125 - VLM Decision: type | Thought: The user wants to exit the terminal after checking the system processes with 'top'. I have already pressed 'q' to exit the 'top' command view. Now I need to type 'exit' and press 'enter' to close the terminal.
+2026-03-12 20:49:49 | INFO     | action.controller:type_text:76 - Typed text: 'exit'
+2026-03-12 20:49:49 | INFO     | core.agent:_execute_type:335 - Typed: exit
+2026-03-12 20:49:49 | DEBUG    | core.memory:log_action:37 - Logged action: type (step 5)
+2026-03-12 20:49:49 | DEBUG    | core.agent:run:232 - Waiting for screen stability...
+2026-03-12 20:49:49 | DEBUG    | perception.screen_reader:wait_for_stability:133 - Screen stable (SSIM=0.9998) after 0.00s
+2026-03-12 20:49:49 | INFO     | core.agent:run:103 - Step 6/15
+2026-03-12 20:49:49 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 20:49:51 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 137 text regions (filtered from 139 raw detections)
+2026-03-12 20:49:51 | DEBUG    | core.agent:run:109 - Detected 137 text elements
+2026-03-12 20:49:51 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 137 UI elements
+2026-03-12 20:49:51 | DEBUG    | core.agent:run:117 - Annotated image with 137 elements
+2026-03-12 20:49:51 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 20.49" | ID 2: "lilkhoa@lilkhoa-Victus-by-HP-Laptop-16-e1xxx:" | ID 3: "Tasks:" | ID 4: "418 total," | ID 5: "1 running," | ID 6: "417 sleeping," | ID 7: "0 stopped ," | ID 8: "0 zonbie" | ID 9: "%Cpu(s):" | ID 10: "2.2" | ID 11: "2.1" | ID 12: "sy ," | ID 13: "0.0 ni," | ID 14: "95.7 id" | ID 15: "0.0 wa ," | ID 16: "0.0 hi," | ID 17: "0.1" | ID 18: "si," | ID 19: "0.0 st" | ID 20: "MiB" | ID 21: "Men" | ID 22: "15164.5 total," | ID 23: "1447.6 free" | ID 24: "8140.2" | ID 25: "used ," | ID 26: "4569.8 buff /cache" | ID 27: "MiB Swap:" | ID 28: "4096.0 total," | ID 29: "4096.0 free_" | ID 30: "0.0 used" | ID 31: "7024.3 avail Men" | ID 32: "PID USER" | ID 33: "PR" | ID 34: "NI" | ID 35: "VIRT" | ID 36: "RES" | ID 37: "SHR" | ID 38: "%CPU" | ID 39: "%MEM" | ID 40: "TIME+ COMMAND" | ID 41: "25932 lilkhoa" | ID 42: "20" | ID 43: "15.1g" | ID 44: "31.6" | ID 45: "9.0" | ID 46: "0:20.48 python" | ID 47: "3531 lilkhoa" | ID 48: "20" | ID 49: "25.4g 202092 120076" | ID 50: "3 .3" | ID 51: "1.3" | ID 52: "5:08.86 Xorg" | ID 53: "3024" | ID 54: "root" | ID 55: "20" | ID 56: "1336724" | ID 57: "93196" | ID 58: "23772" | ID 59: "2 . 7" | ID 60: "2:48.90 cadvisor" | ID 61: "4579 lilkhoa" | ID 62: "20" | ID 63: "12.5g" | ID 64: "1.2g 360928" | ID 65: "17:11.73 firefox" | ID 66: "2492" | ID 67: "root" | ID 68: "20" | ID 69: "3023820 111856" | ID 70: "64808" | ID 71: "0:26.57 dockerd" | ID 72: "3007" | ID 73: "472" | ID 74: "20" | ID 75: "1762924 234276 157028" | ID 76: "0:25.89 grafana" | ID 77: "6817 lilkhoa" | ID 78: "20" | ID 79: "1393.7g 116692" | ID 80: "76564" | ID 81: "0:24.96 code" | ID 82: "673" | ID 83: "root" | ID 84: "20" | ID 85: "0:13.09 napi /ph+" | ID 86: "675" | ID 87: "root" | ID 88: "20" | ID 89: "0:05.97 napi /ph+" | ID 90: "3907" | ID 91: "lilkhoa" | ID 92: "20" | ID 93: "5203476 446176 175884" | ID 94: "5:05.03" | ID 95: "gnone-5+" | ID 96: "5918 lilkhoa" | ID 97: "20" | ID 98: "2628056 117100" | ID 99: "78252" | ID 100: "0:10.26 Isolate+" | ID 101: "5975 lilkhoa" | ID 102: "20" | ID 103: "3510156 816724 130888" | ID 104: "0: 59.54 Isolate+" | ID 105: "10755 lilkhoa" | ID 106: "20" | ID 107: "2931824 375056 125996" | ID 108: "0:29.49 Isolate+" | ID 109: "15" | ID 110: "root" | ID 111: "20" | ID 112: "0:11.02" | ID 113: "rcu_pre+" | ID 114: "875 systend+" | ID 115: "20" | ID 116: "17572" | ID 117: "7656" | ID 118: "6748" | ID 119: "0:02.11 systend+" | ID 120: "877 systend+" | ID 121: "20" | ID 122: "21952" | ID 123: "13452" | ID 124: "10704" | ID 125: "0 .3" | ID 126: "0:01.54 systend+" | ID 127: "5578 lilkhoa" | ID 128: "20" | ID 129: "3202336 591964 127948" | ID 130: "0 .3" | ID 131: "3.8" | ID 132: "4:55.82 Isolate+" | ID 133: "lilkhoa@lilkhoa-Victus-" | ID 134: "HP-Laptop-16-elxxx:" | ID 135: "$ exit" | ID 136: "Home" | ID 137: "by -"
+2026-03-12 20:49:51 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:49:55 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': "The user has already typed 'exit' in the terminal. To complete the request, I need to press 'enter' to execute the exit command and close the terminal.", 'action': 'press_key', 'target_id': None, 'text_to_type': None, 'key_name': 'enter', 'requires_human_approval': False}
+2026-03-12 20:49:55 | INFO     | core.agent:run:125 - VLM Decision: press_key | Thought: The user has already typed 'exit' in the terminal. To complete the request, I need to press 'enter' to execute the exit command and close the terminal.
+2026-03-12 20:49:55 | INFO     | action.controller:press_key:90 - Pressed key: enter
+2026-03-12 20:49:55 | DEBUG    | core.memory:log_action:37 - Logged action: press_key (step 6)
+2026-03-12 20:49:55 | INFO     | core.agent:run:174 - Pressed key: enter
+2026-03-12 20:49:55 | DEBUG    | core.agent:run:232 - Waiting for screen stability...
+2026-03-12 20:49:57 | DEBUG    | perception.screen_reader:wait_for_stability:133 - Screen stable (SSIM=1.0000) after 0.74s
+2026-03-12 20:49:57 | INFO     | core.agent:run:103 - Step 7/15
+2026-03-12 20:49:57 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 20:49:57 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 2 text regions (filtered from 3 raw detections)
+2026-03-12 20:49:57 | DEBUG    | core.agent:run:109 - Detected 2 text elements
+2026-03-12 20:49:57 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 2 UI elements
+2026-03-12 20:49:57 | DEBUG    | core.agent:run:117 - Annotated image with 2 elements
+2026-03-12 20:49:57 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 20.49" | ID 2: "Home"
+2026-03-12 20:49:57 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:50:09 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': "The user's request to open the terminal, run 'top', and exit has been completed based on the action history. The terminal is no longer visible on the screen, indicating it has been closed successfully. The task is complete.", 'action': 'done', 'target_id': None, 'text_to_type': None, 'key_name': None, 'requires_human_approval': False}
+2026-03-12 20:50:09 | INFO     | core.agent:run:125 - VLM Decision: done | Thought: The user's request to open the terminal, run 'top', and exit has been completed based on the action history. The terminal is no longer visible on the screen, indicating it has been closed successfully. The task is complete.
+2026-03-12 20:50:09 | DEBUG    | core.memory:log_action:37 - Logged action: done (step 7)
+2026-03-12 20:50:09 | SUCCESS  | core.agent:run:133 - Goal completed: Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
+2026-03-12 20:50:09 | INFO     | core.agent:run:239 - Stopping recording thread...
+2026-03-12 20:50:09 | INFO     | core.agent:run:243 - Recording thread stopped
+2026-03-12 20:50:09 | INFO     | core.agent:run:247 - Video recording saved to data/videos/agent_run_2026-03-12_20-49.mp4
+2026-03-12 20:50:09 | INFO     | perception.screen_reader:close:143 - ScreenObserver resources released
+2026-03-12 20:50:09 | INFO     | __main__:main:36 - Agent execution complete

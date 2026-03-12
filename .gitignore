@@ -27,7 +27,6 @@ data/logs/
 data/screenshots/
 data/models/
 data/videos/
-*.log
 
 # IDE and Editor Files
 .vscode/

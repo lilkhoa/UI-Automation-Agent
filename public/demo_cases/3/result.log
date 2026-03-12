@@ -1,0 +1,51 @@
+2026-03-12 21:00:38 | INFO     | __main__:main:32 - Initializing UI Automation Agent
+2026-03-12 21:00:38 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 21:00:38 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 21:00:38 | INFO     | core.memory:__init__:18 - AgentMemory initialized (max_history=100, recent_limit=5)
+2026-03-12 21:00:38 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 21:00:38 | INFO     | perception.screen_reader:__init__:52 - ScreenObserver initialized. Monitor 1, Resolution: 1920x1080
+2026-03-12 21:00:38 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 21:00:38 | INFO     | perception.ui_detector:_initialize_reader:44 - Initializing EasyOCR Reader (langs=['en', 'vi'], gpu=True)
+2026-03-12 21:00:40 | INFO     | perception.ui_detector:_initialize_reader:50 - EasyOCR Reader initialized successfully
+2026-03-12 21:00:40 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 21:00:40 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 21:00:40 | DEBUG    | reasoning.vlm_client:_load_system_prompt:81 - Loaded system prompt from configs/prompts.txt
+2026-03-12 21:00:40 | INFO     | reasoning.vlm_client:__init__:70 - VLMClient initialized with model: models/gemini-3.1-flash-lite-preview
+2026-03-12 21:00:40 | DEBUG    | utils.utils:load_config:20 - Loaded configuration from configs/config.yaml
+2026-03-12 21:00:40 | INFO     | action.controller:__init__:24 - SystemController initialized. Screen resolution: 1920x1080
+2026-03-12 21:00:40 | INFO     | action.controller:_start_kill_switch:44 - Emergency kill switch activated (Press ESC to terminate)
+2026-03-12 21:00:40 | INFO     | core.agent:__init__:56 - UIAgent initialized (max_steps=15, step_pause=2.0s, hitl_enabled=True)
+2026-03-12 21:00:40 | INFO     | core.agent:run:90 - Starting agent with goal: Delete the really_important_file.txt file from the desktop.
+2026-03-12 21:00:40 | INFO     | core.agent:run:96 - Video writer initialized: data/videos/agent_run_2026-03-12_21-00.mp4 at 10 FPS
+2026-03-12 21:00:40 | INFO     | core.agent:_recording_worker:63 - Recording thread started at 10 FPS
+2026-03-12 21:00:40 | INFO     | core.agent:run:100 - Background recording thread started
+2026-03-12 21:00:40 | INFO     | core.agent:run:103 - Step 1/15
+2026-03-12 21:00:40 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 21:00:41 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 4 text regions (filtered from 5 raw detections)
+2026-03-12 21:00:41 | DEBUG    | core.agent:run:109 - Detected 4 text elements
+2026-03-12 21:00:41 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 4 UI elements
+2026-03-12 21:00:41 | DEBUG    | core.agent:run:117 - Annotated image with 4 elements
+2026-03-12 21:00:41 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 21-00" | ID 2: "really_important" | ID 3: "file" | ID 4: "Home"
+2026-03-12 21:00:41 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Delete the really_important_file.txt file from the desktop.
+2026-03-12 21:00:47 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': 'To delete the file, I first need to select it. I will right-click on the file icon to open the context menu, which should contain a delete option.', 'action': 'right_click', 'target_id': 2, 'text_to_type': None, 'key_name': None, 'requires_human_approval': True}
+2026-03-12 21:00:47 | INFO     | core.agent:run:125 - VLM Decision: right_click | Thought: To delete the file, I first need to select it. I will right-click on the file icon to open the context menu, which should contain a delete option.
+2026-03-12 21:00:47 | WARNING  | core.agent:_request_human_approval:285 - Requesting human approval for: right_click
+2026-03-12 21:00:56 | WARNING  | core.memory:log_error:54 - Logged error: Human rejected action 'right_click' on target_id=2. Reason: User deemed the action too risky. Re-observe the screen and find a safer alternative, or return 'fail' if no further progress is possible. (step 1)
+2026-03-12 21:00:56 | WARNING  | core.agent:_request_human_approval:295 - Human rejected the action: right_click
+2026-03-12 21:00:56 | INFO     | core.agent:run:103 - Step 2/15
+2026-03-12 21:00:56 | DEBUG    | core.agent:run:106 - Captured screenshot: (1080, 1920, 3)
+2026-03-12 21:00:56 | DEBUG    | perception.ui_detector:detect_text:72 - Detected 16 text regions (filtered from 17 raw detections)
+2026-03-12 21:00:56 | DEBUG    | core.agent:run:109 - Detected 16 text elements
+2026-03-12 21:00:56 | INFO     | perception.som_annotator:annotate_image:56 - Annotated 16 UI elements
+2026-03-12 21:00:56 | DEBUG    | core.agent:run:117 - Annotated image with 16 elements
+2026-03-12 21:00:56 | DEBUG    | core.agent:run:120 - OCR context: ID 1: "Mar 12 21-00" | ID 2: "Human-in-the-Loop Approval" | ID 3: "HUMAN APPROVAL REQUIRED" | ID 4: "The AI wants to perform a potentially" | ID 5: "sensitive action:" | ID 6: "Action: RIGHT_CLICK" | ID 7: "Target: ID 2 -" | ID 8: "really_important"" | ID 9: "Reasoning: To delete the file, I first" | ID 10: "need to select it." | ID 11: "will right-click on" | ID 12: "the file icon to open the context" | ID 13: "menu, which should contain a delete" | ID 14: "option." | ID 15: "Do you approve this action?" | ID 16: "Home"
+2026-03-12 21:00:56 | INFO     | reasoning.vlm_client:get_next_action:100 - Requesting action from VLM for goal: Delete the really_important_file.txt file from the desktop.
+2026-03-12 21:01:05 | DEBUG    | reasoning.vlm_client:get_next_action:118 - VLM response: {'thought': 'The user has previously rejected the right-click action on the file. Since the current screen is a modal asking for approval to perform that exact action, and I cannot proceed without it, I must inform the user that I cannot complete the task as requested due to the rejection.', 'action': 'fail', 'target_id': None, 'text_to_type': None, 'key_name': None, 'requires_human_approval': False}
+2026-03-12 21:01:05 | INFO     | core.agent:run:125 - VLM Decision: fail | Thought: The user has previously rejected the right-click action on the file. Since the current screen is a modal asking for approval to perform that exact action, and I cannot proceed without it, I must inform the user that I cannot complete the task as requested due to the rejection.
+2026-03-12 21:01:05 | DEBUG    | core.memory:log_action:37 - Logged action: fail (step 2)
+2026-03-12 21:01:05 | ERROR    | core.agent:run:138 - VLM cannot determine next step: The user has previously rejected the right-click action on the file. Since the current screen is a modal asking for approval to perform that exact action, and I cannot proceed without it, I must inform the user that I cannot complete the task as requested due to the rejection.
+2026-03-12 21:01:05 | INFO     | core.agent:run:239 - Stopping recording thread...
+2026-03-12 21:01:05 | INFO     | core.agent:run:243 - Recording thread stopped
+2026-03-12 21:01:05 | INFO     | core.agent:run:247 - Video recording saved to data/videos/agent_run_2026-03-12_21-00.mp4
+2026-03-12 21:01:05 | INFO     | perception.screen_reader:close:143 - ScreenObserver resources released
+2026-03-12 21:01:05 | INFO     | __main__:main:36 - Agent execution complete
