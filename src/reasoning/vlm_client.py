@@ -36,6 +36,10 @@ class AgentAction(BaseModel):
         default=None,
         description="The name of the key to press, e.g. 'enter', 'esc', 'tab' (required only when action is 'press_key')"
     )
+    requires_human_approval: bool = Field(
+        default=False,
+        description="Set to True if the action is sensitive, destructive, or security-related (e.g., deleting data, sending messages/emails, making payments, posting content, modifying system settings). Set to False for safe actions like scrolling, searching, or clicking to switch tabs. You are operating in a real-world environment - analyze the button context based on OCR text before finalizing any click or type command. If the button text suggests irreversible changes (e.g., 'Submit', 'Delete', 'Send', 'Post', 'Pay', 'Confirm'), you must proactively set this flag to True."
+    )
 
 
 class VLMClient:

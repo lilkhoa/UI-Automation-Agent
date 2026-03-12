@@ -15,7 +15,7 @@ def main():
     logger.info("Initializing UI Automation Agent")
     agent = UIAgent()
     
-    user_goal = "Go to Youtube and search for 'Perfect' song by Ed Sheeran, then play the first video result."
+    user_goal = "Search for 'OpenAI' on Google and click the first result."
     
     agent.run(user_goal)
     

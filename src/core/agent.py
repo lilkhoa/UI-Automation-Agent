@@ -1,4 +1,6 @@
 import time
+import tkinter as tk
+from tkinter import messagebox
 from typing import Any, Dict
 
 from loguru import logger
@@ -25,6 +27,9 @@ class UIAgent:
         retry_config = self.config.get("retry", {})
         self.wait_duration = retry_config.get("wait_duration", 3.0)
         
+        hitl_config = self.config.get("hitl", {})
+        self.hitl_enabled = hitl_config.get("enabled", True)
+        
         self.memory = AgentMemory(config_path)
         self.screen_observer = ScreenObserver()
         self.text_detector = TextDetector(config_path)
@@ -32,7 +37,12 @@ class UIAgent:
         self.vlm_client = VLMClient(config_path)
         self.system_controller = SystemController(config_path)
         
-        logger.info(f"UIAgent initialized (max_steps={self.max_steps}, step_pause={self.step_pause}s)")
+        self.tk_root = None
+        if self.hitl_enabled:
+            self.tk_root = tk.Tk()
+            self.tk_root.withdraw()
+        
+        logger.info(f"UIAgent initialized (max_steps={self.max_steps}, step_pause={self.step_pause}s, hitl_enabled={self.hitl_enabled})")
 
     def run(self, user_goal: str):
         """Execute the agent loop to achieve the user goal."""
@@ -63,6 +73,10 @@ class UIAgent:
             
             action = self.vlm_client.get_next_action(som_image, id_mapping, user_goal, recent_history)
             logger.info(f"VLM Decision: {action.action} | Thought: {action.thought}")
+
+            if self.hitl_enabled and action.requires_human_approval:
+                if not self._request_human_approval(step, action, id_mapping):
+                    continue
 
             if action.action == "done":
                 self.memory.log_action(step, "done", status="success")
@@ -106,7 +120,7 @@ class UIAgent:
                     continue
                 
                 self.system_controller.press_key(action.key_name)
-                self.memory.log_action(step, "press_key", key=action.key_name, status="success")
+                self.memory.log_action(step, "press_key", text=action.key_name, status="success")
                 logger.info(f"Pressed key: {action.key_name}")
             
             elif action.action == "scroll_down":
@@ -182,6 +196,38 @@ class UIAgent:
             elements.append(f'ID {element_id}: "{text}"')
         
         return " | ".join(elements)
+
+    def _request_human_approval(self, step: int, action, id_mapping: Dict[int, Dict[str, Any]]) -> bool:
+        """Request human approval for sensitive actions via blocking dialog."""
+        
+        action_details = f"Action: {action.action.upper()}"
+        
+        if action.target_id is not None and action.target_id in id_mapping:
+            target_text = id_mapping[action.target_id].get("text", "")
+            action_details += f"\nTarget: ID {action.target_id} - \"{target_text}\""
+        
+        if action.text_to_type:
+            action_details += f"\nText to type: \"{action.text_to_type}\""
+        
+        if action.key_name:
+            action_details += f"\nKey to press: \"{action.key_name}\""
+        
+        action_details += f"\n\nReasoning: {action.thought}"
+        
+        message = f"HUMAN APPROVAL REQUIRED \n\nThe AI wants to perform a potentially sensitive action:\n\n{action_details}\n\nDo you approve this action?"
+        
+        logger.warning(f"Requesting human approval for: {action.action}")
+        
+        approved = messagebox.askyesno("Human-in-the-Loop Approval", message, icon='warning')
+        
+        if approved:
+            logger.info("Human approved the action")
+            return True
+        else:
+            rejection_msg = f"Human rejected action '{action.action}' on target_id={action.target_id}. Reason: User deemed the action too risky. Re-observe the screen and find a safer alternative, or return 'fail' if no further progress is possible."
+            self.memory.log_error(step, rejection_msg)
+            logger.warning(f"Human rejected the action: {action.action}")
+            return False
 
     def _execute_click(self, action, id_mapping: Dict[int, Dict[str, Any]]) -> bool:
         """Execute click action with safety checks."""

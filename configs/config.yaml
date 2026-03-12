@@ -7,6 +7,9 @@ agent:
   max_steps: 15
   step_pause: 2.0
 
+hitl:
+  enabled: true
+
 memory:
   max_history: 100
   recent_limit: 5
