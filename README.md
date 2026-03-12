@@ -25,6 +25,8 @@ Illustration of the Agent with the prompt:
 
 ![Demo](./public/demo.gif)
 
+You can also check out some more example prompts and their corresponding agent behaviors in the [public/demo_cases](public/demo_cases/) directory.
+
 ## Prerequisites
 Before you begin, ensure you have the following installed:
 * **Python 3.11** or higher.

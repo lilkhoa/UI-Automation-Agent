@@ -1,0 +1,1 @@
+Open the Ubuntu terminal, type top to check the system processes, and then use command to exit the terminal.
