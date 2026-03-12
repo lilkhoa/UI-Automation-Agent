@@ -31,7 +31,7 @@ def main():
     load_dotenv()
     logger.info("Initializing UI Automation Agent")
     agent = UIAgent()
-    user_goal = "Search for 'OpenAI' on Google and click the first result."
+    user_goal = "Search for 'OpenAI' on Google and click the first link on the search results page."
     agent.run(user_goal)
     logger.info("Agent execution complete")
 

@@ -2,6 +2,7 @@
 system:
   screenshot_dir: "data/screenshots/"
   log_dir: "data/logs/"
+  video_dir: "data/videos/"
 
 agent:
   max_steps: 15

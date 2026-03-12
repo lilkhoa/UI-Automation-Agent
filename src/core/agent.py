@@ -1,5 +1,9 @@
 import time
+import threading
 import tkinter as tk
+import cv2
+import mss
+import numpy as np
 from tkinter import messagebox
 from typing import Any, Dict
 
@@ -41,148 +45,210 @@ class UIAgent:
         if self.hitl_enabled:
             self.tk_root = tk.Tk()
             self.tk_root.withdraw()
+
+        self.video_writer = None
+        self.video_path = self.config.get("system", {}).get("video_dir", "data/videos/") + \
+            f"agent_run_{time.strftime('%Y-%m-%d_%H-%M')}.mp4"
+        self.recording_thread = None
+        self.stop_recording = threading.Event()
+        self.recording_fps = 10
         
         logger.info(f"UIAgent initialized (max_steps={self.max_steps}, step_pause={self.step_pause}s, hitl_enabled={self.hitl_enabled})")
+
+    def _recording_worker(self):
+        """Background thread worker for continuous screen recording at 10 FPS."""
+
+        try:
+            frame_interval = 1.0 / self.recording_fps
+            logger.info(f"Recording thread started at {self.recording_fps} FPS")
+            
+            with mss.mss() as sct:
+                monitor_index = self.config.get("perception", {}).get("monitor_index", 1)
+                monitor = sct.monitors[monitor_index]
+                
+                while not self.stop_recording.is_set():
+                    start_time = time.time()
+                    
+                    raw = sct.grab(monitor)
+                    bgra = np.array(raw)
+                    frame_bgr = cv2.cvtColor(bgra, cv2.COLOR_BGRA2BGR)
+                    
+                    if self.video_writer is not None:
+                        self.video_writer.write(frame_bgr)
+                    
+                    elapsed = time.time() - start_time
+                    sleep_time = max(0, frame_interval - elapsed)
+                    if sleep_time > 0:
+                        time.sleep(sleep_time)
+                    
+        except Exception as e:
+            logger.error(f"Recording thread error: {e}")
 
     def run(self, user_goal: str):
         """Execute the agent loop to achieve the user goal."""
 
         logger.info(f"Starting agent with goal: {user_goal}")
-
-        for step in range(1, self.max_steps + 1):
-            logger.info(f"Step {step}/{self.max_steps}")
-            
+        try:
             screenshot = self.screen_observer.capture_screen()
-            logger.debug(f"Captured screenshot: {screenshot.shape}")
+            height, width = screenshot.shape[:2]
+            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+            self.video_writer = cv2.VideoWriter(self.video_path, fourcc, self.recording_fps, (width, height))
+            logger.info(f"Video writer initialized: {self.video_path} at {self.recording_fps} FPS")
             
-            text_elements = self.text_detector.detect_text(screenshot)
-            logger.debug(f"Detected {len(text_elements)} text elements")
+            self.recording_thread = threading.Thread(target=self._recording_worker, daemon=True)
+            self.recording_thread.start()
+            logger.info("Background recording thread started")
             
-            if not text_elements:
-                logger.warning("No text elements detected, retrying...")
-                time.sleep(self.step_pause)
-                continue
-            
-            som_image, id_mapping = self.ui_annotator.annotate_image(screenshot, text_elements)
-            logger.debug(f"Annotated image with {len(id_mapping)} elements")
-            
-            ocr_text = self._format_id_mapping(id_mapping)
-            logger.debug(f"OCR context: {ocr_text}")
-            
-            recent_history = self.memory.get_recent_history()
-            
-            action = self.vlm_client.get_next_action(som_image, id_mapping, user_goal, recent_history)
-            logger.info(f"VLM Decision: {action.action} | Thought: {action.thought}")
+            for step in range(1, self.max_steps + 1):
+                logger.info(f"Step {step}/{self.max_steps}")
+                
+                screenshot = self.screen_observer.capture_screen()
+                logger.debug(f"Captured screenshot: {screenshot.shape}")
+                
+                text_elements = self.text_detector.detect_text(screenshot)
+                logger.debug(f"Detected {len(text_elements)} text elements")
+                
+                if not text_elements:
+                    logger.warning("No text elements detected, retrying...")
+                    time.sleep(self.step_pause)
+                    continue
+                
+                som_image, id_mapping = self.ui_annotator.annotate_image(screenshot, text_elements)
+                logger.debug(f"Annotated image with {len(id_mapping)} elements")
+                
+                ocr_text = self._format_id_mapping(id_mapping)
+                logger.debug(f"OCR context: {ocr_text}")
+                
+                recent_history = self.memory.get_recent_history()
+                
+                action = self.vlm_client.get_next_action(som_image, id_mapping, user_goal, recent_history)
+                logger.info(f"VLM Decision: {action.action} | Thought: {action.thought}")
 
-            if self.hitl_enabled and action.requires_human_approval:
-                if not self._request_human_approval(step, action, id_mapping):
-                    continue
+                if self.hitl_enabled and action.requires_human_approval:
+                    if not self._request_human_approval(step, action, id_mapping):
+                        continue
 
-            if action.action == "done":
-                self.memory.log_action(step, "done", status="success")
-                logger.success(f"Goal completed: {user_goal}")
-                break
-            
-            elif action.action == "fail":
-                self.memory.log_action(step, "fail", status="failed")
-                logger.error(f"VLM cannot determine next step: {action.thought}")
-                break
-            
-            elif action.action == "click":
-                if action.target_id is None:
-                    self.memory.log_error(step, "Click action missing target_id")
-                    logger.error("Click action missing target_id")
-                    continue
-                
-                if action.target_id not in id_mapping:
-                    error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
-                    self.memory.log_error(step, error_msg, target_id=action.target_id)
-                    logger.warning(error_msg)
-                    continue
-                
-                if self._execute_click(action, id_mapping):
-                    self.memory.log_action(step, "click", target_id=action.target_id, status="success")
-                else:
-                    self.memory.log_error(step, "Click execution failed", target_id=action.target_id)
+                if action.action == "done":
+                    self.memory.log_action(step, "done", status="success")
+                    logger.success(f"Goal completed: {user_goal}")
                     break
-            
-            elif action.action == "type":
-                if self._execute_type(action, id_mapping):
-                    self.memory.log_action(step, "type", text=action.text_to_type, status="success")
-                else:
-                    self.memory.log_error(step, "Type action missing text_to_type")
+                
+                elif action.action == "fail":
+                    self.memory.log_action(step, "fail", status="failed")
+                    logger.error(f"VLM cannot determine next step: {action.thought}")
                     break
+                
+                elif action.action == "click":
+                    if action.target_id is None:
+                        self.memory.log_error(step, "Click action missing target_id")
+                        logger.error("Click action missing target_id")
+                        continue
+                    
+                    if action.target_id not in id_mapping:
+                        error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
+                        self.memory.log_error(step, error_msg, target_id=action.target_id)
+                        logger.warning(error_msg)
+                        continue
+                    
+                    if self._execute_click(action, id_mapping):
+                        self.memory.log_action(step, "click", target_id=action.target_id, status="success")
+                    else:
+                        self.memory.log_error(step, "Click execution failed", target_id=action.target_id)
+                        break
+                
+                elif action.action == "type":
+                    if self._execute_type(action, id_mapping):
+                        self.memory.log_action(step, "type", text=action.text_to_type, status="success")
+                    else:
+                        self.memory.log_error(step, "Type action missing text_to_type")
+                        break
 
-            elif action.action == "press_key":
-                if not action.key_name:
-                    self.memory.log_error(step, "Press key action missing key_name")
-                    logger.error("Press key action missing key_name")
+                elif action.action == "press_key":
+                    if not action.key_name:
+                        self.memory.log_error(step, "Press key action missing key_name")
+                        logger.error("Press key action missing key_name")
+                        continue
+                    
+                    self.system_controller.press_key(action.key_name)
+                    self.memory.log_action(step, "press_key", text=action.key_name, status="success")
+                    logger.info(f"Pressed key: {action.key_name}")
+                
+                elif action.action == "scroll_down":
+                    self.system_controller.scroll(5)
+                    self.memory.log_action(step, "scroll_down", status="success")
+                    logger.info("Executed scroll down")
+                
+                elif action.action == "scroll_up":
+                    self.system_controller.scroll(-5)
+                    self.memory.log_action(step, "scroll_up", status="success")
+                    logger.info("Executed scroll up")
+                
+                elif action.action == "wait":
+                    logger.info(f"Waiting for {self.wait_duration}s for interface to respond...")
+                    self.memory.log_action(step, "wait", status="success")
+                    time.sleep(self.wait_duration)
                     continue
                 
-                self.system_controller.press_key(action.key_name)
-                self.memory.log_action(step, "press_key", text=action.key_name, status="success")
-                logger.info(f"Pressed key: {action.key_name}")
-            
-            elif action.action == "scroll_down":
-                self.system_controller.scroll(5)
-                self.memory.log_action(step, "scroll_down", status="success")
-                logger.info("Executed scroll down")
-            
-            elif action.action == "scroll_up":
-                self.system_controller.scroll(-5)
-                self.memory.log_action(step, "scroll_up", status="success")
-                logger.info("Executed scroll up")
-            
-            elif action.action == "wait":
-                logger.info(f"Waiting for {self.wait_duration}s for interface to respond...")
-                self.memory.log_action(step, "wait", status="success")
-                time.sleep(self.wait_duration)
-                continue
-            
-            elif action.action == "double_click":
-                if action.target_id is None:
-                    self.memory.log_error(step, "Double-click action missing target_id")
-                    logger.error("Double-click action missing target_id")
-                    continue
+                elif action.action == "double_click":
+                    if action.target_id is None:
+                        self.memory.log_error(step, "Double-click action missing target_id")
+                        logger.error("Double-click action missing target_id")
+                        continue
+                    
+                    if action.target_id not in id_mapping:
+                        error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
+                        self.memory.log_error(step, error_msg, target_id=action.target_id)
+                        logger.warning(error_msg)
+                        continue
+                    
+                    if self._execute_double_click(action, id_mapping):
+                        self.memory.log_action(step, "double_click", target_id=action.target_id, status="success")
+                    else:
+                        self.memory.log_error(step, "Double-click execution failed", target_id=action.target_id)
+                        break
                 
-                if action.target_id not in id_mapping:
-                    error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
-                    self.memory.log_error(step, error_msg, target_id=action.target_id)
-                    logger.warning(error_msg)
-                    continue
+                elif action.action == "right_click":
+                    if action.target_id is None:
+                        self.memory.log_error(step, "Right-click action missing target_id")
+                        logger.error("Right-click action missing target_id")
+                        continue
+                    
+                    if action.target_id not in id_mapping:
+                        error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
+                        self.memory.log_error(step, error_msg, target_id=action.target_id)
+                        logger.warning(error_msg)
+                        continue
+                    
+                    if self._execute_right_click(action, id_mapping):
+                        self.memory.log_action(step, "right_click", target_id=action.target_id, status="success")
+                    else:
+                        self.memory.log_error(step, "Right-click execution failed", target_id=action.target_id)
+                        break
                 
-                if self._execute_double_click(action, id_mapping):
-                    self.memory.log_action(step, "double_click", target_id=action.target_id, status="success")
                 else:
-                    self.memory.log_error(step, "Double-click execution failed", target_id=action.target_id)
-                    break
-            
-            elif action.action == "right_click":
-                if action.target_id is None:
-                    self.memory.log_error(step, "Right-click action missing target_id")
-                    logger.error("Right-click action missing target_id")
-                    continue
+                    self.memory.log_error(step, f"Unknown action: {action.action}")
+                    logger.warning(f"Unknown action: {action.action}")
                 
-                if action.target_id not in id_mapping:
-                    error_msg = f"Error: ID {action.target_id} does not exist in the current screenshot. Available IDs: {list(id_mapping.keys())}. Please choose another valid ID."
-                    self.memory.log_error(step, error_msg, target_id=action.target_id)
-                    logger.warning(error_msg)
-                    continue
-                
-                if self._execute_right_click(action, id_mapping):
-                    self.memory.log_action(step, "right_click", target_id=action.target_id, status="success")
-                else:
-                    self.memory.log_error(step, "Right-click execution failed", target_id=action.target_id)
-                    break
-            
+                logger.debug("Waiting for screen stability...")
+                self.screen_observer.wait_for_stability()
             else:
-                self.memory.log_error(step, f"Unknown action: {action.action}")
-                logger.warning(f"Unknown action: {action.action}")
+                logger.warning(f"Reached max steps ({self.max_steps}) without completion")
+        except Exception as e:
+            logger.exception(f"Unexpected error during agent run: {e}")
+        finally:
+            logger.info("Stopping recording thread...")
+            self.stop_recording.set()
+            if self.recording_thread is not None:
+                self.recording_thread.join(timeout=2.0)
+                logger.info("Recording thread stopped")
             
-            logger.debug("Waiting for screen stability...")
-            self.screen_observer.wait_for_stability()
-        else:
-            logger.warning(f"Reached max steps ({self.max_steps}) without completion")
+            if self.video_writer is not None:
+                self.video_writer.release()
+                logger.info(f"Video recording saved to {self.video_path}")
+            
+            self.screen_observer.close()
+            if self.tk_root:
+                self.tk_root.destroy()
 
     def _format_id_mapping(self, id_mapping: Dict[int, Dict[str, Any]]) -> str:
         """Format ID mapping into readable text."""
