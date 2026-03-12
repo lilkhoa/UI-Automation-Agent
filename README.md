@@ -50,8 +50,8 @@ powershell -ExecutionPolicy ByPass -c "irm [https://astral.sh/uv/install.ps1](ht
 
 **2. Clone the repository and navigate to the project directory:**
 ```bash
-git clone https://github.com/lilkhoa/ui-automation-agent.git
-cd ui-automation-agent
+git clone https://github.com/lilkhoa/UI-Automation-Agent.git
+cd UI-Automation-Agent
 ```
 
 **3. Activate the virtual environment:**
